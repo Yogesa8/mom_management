@@ -16,27 +16,46 @@ require __DIR__ . '/../includes/partials/page_header.php';
         <?= day_closed_note($date) ?>
     <?php else: ?>
     <form data-api="expenses.php" data-next="<?= $back ?>">
-        <input type="hidden" name="action" value="<?= $edit ? 'edit' : 'add' ?>">
+        <input type="hidden" name="action" value="<?= $edit ? 'edit' : 'add_many' ?>">
         <input type="hidden" name="id" value="<?= $edit['id'] ?? '' ?>">
         <?= date_chip($date, (bool) $edit) ?>
 
-        <!-- Item picker -->
+        <!-- Item picker. Edit: one item. Add: tap several, each gets its own amount below. -->
         <label class="search"><?= icon('search') ?><input type="search" placeholder="Item dhoondo" data-filter="#itemGrid" aria-label="Item dhoondo"></label>
         <div class="item-grid" id="itemGrid">
             <?php foreach ($items as $item): ?>
                 <label class="item-chip" data-name="<?= e($item['name'] . ' ' . $item['category']) ?>">
-                    <input type="radio" name="item_id" value="<?= $item['id'] ?>" required <?= ($edit['item_id'] ?? 0) === $item['id'] ? 'checked' : '' ?>>
+                    <?php if ($edit): ?>
+                        <input type="radio" name="item_id" value="<?= $item['id'] ?>" required <?= $edit['item_id'] === $item['id'] ? 'checked' : '' ?>>
+                    <?php else: ?>
+                        <input type="checkbox" value="<?= $item['id'] ?>" data-pick>
+                    <?php endif ?>
                     <?= item_icon($item['category']) ?><b><?= e($item['name']) ?></b><small><?= e($item['category']) ?></small>
                 </label>
             <?php endforeach ?>
             <button type="button" class="item-chip new" data-open="newItem"><?= icon('plus') ?><b>Naya item</b></button>
         </div>
 
-        <label class="field big-amount"><span>Amount</span><?= amount_input('amount', $edit['amount'] ?? null, 'required') ?></label>
+        <?php if ($edit): ?>
+            <label class="field big-amount"><span>Amount</span><?= amount_input('amount', $edit['amount'], 'required') ?></label>
+        <?php else: ?>
+            <div class="field picked" data-picked>
+                <span>Chune hue item</span>
+                <p class="muted" data-picked-empty>Upar se item chuno. Ek se zyada bhi chun sakte ho.</p>
+                <ul class="list" data-picked-list></ul>
+                <div class="total-row" data-picked-total hidden><b>Total</b><b data-total>₹0</b></div>
+            </div>
+            <template data-picked-row>
+                <li class="picked-row">
+                    <b></b><?= amount_input('', null, 'required') ?>
+                    <button type="button" class="icon-button" data-unpick><?= icon('close') ?></button>
+                </li>
+            </template>
+        <?php endif ?>
         <div class="field"><span>Kisne diya</span>
             <?= segmented('paid_by', ['worker_cash' => 'Worker ne cash se', 'owner' => 'Owner ne diya'], $edit['paid_by'] ?? 'worker_cash') ?></div>
         <label class="field"><span>Note (optional)</span><input type="text" name="note" maxlength="200" value="<?= e($edit['note'] ?? '') ?>"></label>
-        <button class="button">Save karo</button>
+        <button class="button"><span>Save karo<span data-save-count></span></span></button>
     </form>
     <?php endif ?>
 

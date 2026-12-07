@@ -26,6 +26,34 @@ if ($action === 'add') {
     finish_saving($date);
 }
 
+// Several items at once from the kharcha page: amounts[item id] = rupees. All are saved, or none.
+if ($action === 'add_many') {
+    stop_if_saved('expenses');
+    $date    = post_date();
+    $paidBy  = post_choice('paid_by', ['worker_cash', 'owner']);
+    $note    = post_note();
+    $ref     = post_client_ref();
+    $amounts = $_POST['amounts'] ?? null;
+    if (!is_array($amounts) || !$amounts) {
+        json_response(false, 'Kam se kam ek item chuno');
+    }
+    $names = array_column(db_rows('SELECT id, name FROM items'), 'name', 'id');
+    foreach ($amounts as $itemId => $amount) {
+        $name = $names[(int) $itemId] ?? null;
+        if ($name === null) {
+            json_response(false, 'Item chuno');
+        }
+        $text = is_string($amount) ? trim($amount) : '';
+        if (!preg_match('/^[0-9]{1,7}$/', $text) || (int) $text < 1) {
+            json_response(false, "$name ka amount daalo");
+        }
+        db_run('INSERT INTO expenses (rehdi_id, date, item_id, amount, paid_by, note, created_by, client_ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [$rehdiId, $date, (int) $itemId, (int) $text, $paidBy, $note, $userId, $ref]);
+        $ref = null;   // the first row keeps the one-time code
+    }
+    finish_saving($date, count($amounts) === 1 ? 'Save ho gaya' : count($amounts) . ' kharche save ho gaye');
+}
+
 if ($action === 'edit') {
     $expense = find_entry('expenses');
     db_run('UPDATE expenses SET item_id = ?, amount = ?, paid_by = ?, note = ?, updated_by = ? WHERE id = ?',

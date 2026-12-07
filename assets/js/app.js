@@ -143,10 +143,51 @@ function showNewItem(form, answer) {
     $('small', chip).textContent = item.category;
     $('input', chip).value = item.id;
     $('#itemGrid .new').before(chip);
-    $('input', chip).checked = true;
+    const choice = $('input', chip);
+    choice.checked = true;
+    if ('pick' in choice.dataset) pickItem(choice);      // add kharcha: the new item gets its amount row too
     form.closest('dialog').close();
     showToast(answer.message);
 }
+
+
+/* ---------- Kharcha: several items at once ---------- */
+
+// A tapped item gets a row with its own amount below the grid. Tapping it again, or ✕, takes it out.
+function pickItem(choice) {
+    const form = choice.form;
+    const list = $('[data-picked-list]', form);
+    const old  = $(`[data-item="${choice.value}"]`, list);
+    if (!choice.checked) {
+        old?.remove();
+    } else if (!old) {
+        const row  = $('template[data-picked-row]', form).content.firstElementChild.cloneNode(true);
+        const name = $('b', choice.closest('label')).textContent;
+        row.dataset.item = choice.value;
+        $('b', row).textContent = name;
+        const amount = $('input', row);
+        amount.name = `amounts[${choice.value}]`;
+        amount.setAttribute('aria-label', name + ' ka amount');
+        $('[data-unpick]', row).setAttribute('aria-label', name + ' hatao');
+        list.append(row);      // no focus here: the keyboard would cover the items still to pick
+    }
+    refreshForm(form);
+}
+
+document.addEventListener('change', event => {
+    if ('pick' in event.target.dataset) pickItem(event.target);
+});
+// The browser may keep items ticked after a reload: give them their rows again
+$$('[data-pick]:checked').forEach(pickItem);
+
+document.addEventListener('click', event => {
+    const button = event.target.closest('[data-unpick]');
+    if (!button) return;
+    const row    = button.closest('[data-item]');
+    const choice = $(`[data-pick][value="${row.dataset.item}"]`, button.form);
+    choice.checked = false;
+    pickItem(choice);
+});
 
 
 /* ---------- Modals (bottom sheets) ---------- */
@@ -335,6 +376,16 @@ function refreshForm(form) {
     // Add sale: live total
     const saleTotal = $('[data-sale-total]', form);
     if (saleTotal) saleTotal.textContent = money(toNumber(values.get('cash_amount')) + toNumber(values.get('online_amount')));
+
+    // Add kharcha: total of the picked items, and how many the button will save
+    const picked = $('[data-picked]', form);
+    if (picked) {
+        const amounts = $$('[data-item] input', picked);
+        $('[data-picked-empty]', picked).hidden = amounts.length > 0;
+        $('[data-picked-total]', picked).hidden = amounts.length < 2;
+        $('[data-total]', picked).textContent = money(amounts.reduce((sum, field) => sum + toNumber(field.value), 0));
+        $('[data-save-count]', form).textContent = amounts.length > 1 ? ` (${amounts.length} kharche)` : '';
+    }
 
     // Close day and popup: live difference
     const badge = $('[data-difference]', form);
