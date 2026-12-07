@@ -81,6 +81,17 @@ if ($action === 'delete_payment') {
     finish_saving($payment['date'], 'Delete ho gaya');
 }
 
+// A customer with all their udhaar and payments. Owner only.
+if ($action === 'delete_customer') {
+    check_owner();
+    $customerId = find_customer($rehdiId);
+    $firstDate  = db_rows('SELECT MIN(date) AS date FROM udhaar WHERE customer_id = ?', [$customerId])[0]['date'] ?? get_today();
+    db_run('DELETE p FROM udhaar_payments p JOIN udhaar d ON d.id = p.udhaar_id WHERE d.customer_id = ?', [$customerId]);
+    db_run('DELETE FROM udhaar WHERE customer_id = ?', [$customerId]);
+    db_run('DELETE FROM customers WHERE id = ?', [$customerId]);
+    finish_saving($firstDate, 'Customer delete ho gaya');   // payments of old days changed their hisaab
+}
+
 json_response(false, 'Galat action', [], 400);
 
 

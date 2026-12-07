@@ -50,6 +50,12 @@ if (!$customer) {
             </li>
         <?php endforeach ?>
     </ol>
+    <?php if (is_owner()): ?>
+        <button type="button" class="button danger" data-next="<?= url('udhaar') ?>"
+            <?= api_attributes('udhaar.php', ['action' => 'delete_customer', 'customer_id' => $customer['id']],
+                $customer['name'] . ' aur uska saara udhaar hisaab delete karna hai? Purane din ka hisaab bhi badal jayega.') ?>>
+            <?= icon('trash') ?> Customer delete karo</button>
+    <?php endif ?>
 </main>
 
 <?php modal_start('payment', 'Paisa mila'); ?>

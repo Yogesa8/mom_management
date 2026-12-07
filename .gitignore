@@ -1,0 +1,3 @@
+# Private: database password and database copies stay on this computer
+config/db.php
+/*.sql

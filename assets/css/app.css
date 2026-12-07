@@ -82,6 +82,8 @@ main > .line-top { border-top: 1px solid var(--border); padding-top: 18px; margi
 /* ---------- Cards ---------- */
 .card { display: block; width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
 .hero { background: var(--soft); border: 1px solid rgb(2 132 199 / .25); box-shadow: var(--shadow); border-radius: var(--radius); padding: 16px; }
+.split { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 2px 0 4px; font-size: 13.5px; color: var(--muted); }
+.split b { color: var(--text); }
 .hero-top { display: flex; justify-content: space-between; align-items: center; }
 .hero-amount { display: block; font-size: 34px; line-height: 1.25; margin-top: 6px; }
 .hero-amount:not(.negative, .positive) { color: var(--primary); }

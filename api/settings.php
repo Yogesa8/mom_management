@@ -58,6 +58,33 @@ function save_login(int $id, string $name, mixed $pin, ?int $rehdiId, int $activ
     }
 }
 
+// Only a worker who never saved anything. Otherwise switch them off (Active).
+if ($action === 'delete_user') {
+    $user = db_rows("SELECT id FROM users WHERE id = ? AND role = 'worker'", [$id])[0] ?? null;
+    if (!$user) {
+        json_response(false, 'Sirf worker delete ho sakta hai');
+    }
+    if (has_entries('created_by', $id)) {
+        json_response(false, 'Is worker ki entries hain, isliye delete nahi ho sakta. Active band kar do.');
+    }
+    db_run('DELETE FROM users WHERE id = ?', [$id]);   // its logins go too
+    json_response(true, 'Delete ho gaya');
+}
+
+// True when any entry was saved by this user (column created_by) or belongs to this rehdi (column rehdi_id)
+function has_entries(string $column, int $id): bool
+{
+    $tables = ['sales', 'expenses', 'udhaar', 'udhaar_payments', 'cash_outs'];
+    $tables = $column === 'rehdi_id' ? [...$tables, 'customers', 'day_closings'] : $tables;
+    foreach ($tables as $table) {
+        if (db_rows("SELECT 1 FROM $table WHERE $column = ? LIMIT 1", [$id])) {
+            return true;
+        }
+    }
+    // A user can also be the one who closed, verified or edited something
+    return $column === 'created_by' && db_rows('SELECT 1 FROM day_closings WHERE closed_by = ? OR verified_by = ? LIMIT 1', [$id, $id]);
+}
+
 if ($action === 'unlock_user') {
     db_run('UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = ?', [$id]);
     json_response(true, 'Unlock ho gaya');
@@ -93,6 +120,27 @@ if ($action === 'save_rehdi') {
 }
 
 
+// Only a rehdi without any entries. Its worker goes with it.
+if ($action === 'delete_rehdi') {
+    if (count(get_rehdis()) < 2) {
+        json_response(false, 'Kam se kam ek rehdi rehni chahiye');
+    }
+    if (has_entries('rehdi_id', $id)) {
+        json_response(false, 'Is rehdi ka hisaab likha hua hai, isliye delete nahi ho sakti. Active band kar do.');
+    }
+    $conn->begin_transaction();
+    foreach (db_rows('SELECT id FROM users WHERE rehdi_id = ?', [$id]) as $worker) {
+        if (has_entries('created_by', $worker['id'])) {
+            json_response(false, 'Iske worker ki dusri rehdi mein entries hain. Pehle worker ki rehdi badlo.');
+        }
+        db_run('DELETE FROM users WHERE id = ?', [$worker['id']]);
+    }
+    db_run('DELETE FROM rehdi WHERE id = ?', [$id]);
+    $conn->commit();
+    json_response(true, 'Delete ho gaya');
+}
+
+
 /* ---------- Items ---------- */
 
 if ($action === 'save_item') {
@@ -107,6 +155,15 @@ if ($action === 'save_item') {
         db_run('INSERT INTO items (name, category) VALUES (?, ?)', [$name, $category]);
     }
     json_response(true, 'Save ho gaya');
+}
+
+// Only an item that was never used in a kharcha. Otherwise switch it off.
+if ($action === 'delete_item') {
+    if (db_rows('SELECT 1 FROM expenses WHERE item_id = ? LIMIT 1', [$id])) {
+        json_response(false, 'Is item ka kharcha likha hua hai, isliye delete nahi ho sakta. Switch off kar do.');
+    }
+    db_run('DELETE FROM items WHERE id = ?', [$id]);
+    json_response(true, 'Delete ho gaya');
 }
 
 if ($action === 'toggle_item') {

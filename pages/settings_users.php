@@ -34,5 +34,6 @@ require __DIR__ . '/../includes/partials/page_header.php';
             <select name="rehdi_id"><?php foreach (get_rehdis() as $rehdi): ?><option value="<?= $rehdi['id'] ?>"><?= e($rehdi['name']) ?></option><?php endforeach ?></select></label>
         <label class="switch"><span>Active</span><input type="checkbox" role="switch" name="is_active" value="1"></label>
         <button class="button">Save karo</button>
+        <button type="button" class="button danger" data-show-if="role=worker" <?= api_attributes('settings.php', ['action' => 'delete_user'], 'Yeh worker delete karna hai?') ?>><?= icon('trash') ?> Worker delete karo</button>
     </form>
 <?php modal_end(); ?>

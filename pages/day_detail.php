@@ -116,6 +116,13 @@ require __DIR__ . '/../includes/partials/page_header.php';
             <?php if (!$closing['verified_by']): ?><button type="button" class="button" data-open="verifyDay">Verify</button><?php endif ?>
         </div>
     <?php endif ?>
+
+    <?php if (is_owner()): ?>
+        <button type="button" class="button danger" data-next="<?= url('history', ['month' => substr($date, 0, 7)]) ?>"
+            <?= api_attributes('close_day.php', ['action' => 'delete_day', 'date' => $date],
+                date_small($date) . ' ka saara hisaab delete karna hai? Sale, kharcha, udhaar, cash nikala aur closing sab hat jayega. Is din diye udhaar ke baad mein aaye payment bhi hat jayenge.') ?>>
+            <?= icon('trash') ?> Is din ka sab delete karo</button>
+    <?php endif ?>
 </main>
 
 <?php if ($canEdit): ?>

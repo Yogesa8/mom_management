@@ -15,6 +15,7 @@ require __DIR__ . '/../includes/partials/page_header.php';
                     <span class="row-text"><b><?= e($item['name']) ?></b><small><?= e($item['category']) ?></small></span>
                 </button>
                 <label class="switch"><input type="checkbox" role="switch" name="is_active" <?= api_attributes('settings.php', ['action' => 'toggle_item', 'id' => $item['id']]) ?> aria-label="<?= e($item['name']) ?> active" <?= $item['is_active'] ? 'checked' : '' ?>></label>
+                <?= delete_button('settings.php', 'delete_item', $item['id']) ?>
             </li>
         <?php endforeach ?>
     </ul>

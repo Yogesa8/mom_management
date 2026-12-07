@@ -9,6 +9,7 @@ require __DIR__ . '/../includes/partials/header.php';
     <section class="hero">
         <div class="hero-top"><h3>Sab rehdi ki bachat</h3><?= icon('wallet') ?></div>
         <strong class="hero-amount <?= total($rehdis, 'month') < 0 ? 'negative' : 'positive' ?>"><?= money(total($rehdis, 'month')) ?></strong>
+        <?= money_split(total($rehdis, 'month'), total($rehdis, 'month_cash')) ?>
         <p>Is mahine ka total</p>
         <div class="hero-bottom"><div><span>Aaj ki bachat</span><b><?= money_signed(total($rehdis, 'today')) ?></b></div></div>
     </section>

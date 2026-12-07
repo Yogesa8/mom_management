@@ -220,4 +220,6 @@ INSERT INTO items (name, category) VALUES
     ('Burger',        'Bakery'),
     ('Packaging',     'Packing'),
     ('Sauce-Chutney', 'Raw material'),
+    ('Momos',         'Raw material'),
+    ('Kiraya',        'Kiraya'),
     ('Other',         'Misc');

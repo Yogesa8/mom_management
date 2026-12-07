@@ -59,6 +59,12 @@ function money(int $amount, bool $withPaise = false): string
     return ($amount < 0 ? '−' : '') . '₹' . $rest . $last3 . ($withPaise ? '.00' : '');
 }
 
+// "Cash ₹300  Paytm ₹200" under a total. $cash is the cash part, the rest is Paytm.
+function money_split(int $total, int $cash): string
+{
+    return '<span class="split"><span>Cash <b>' . money($cash) . '</b></span><span>Paytm <b>' . money($total - $cash) . '</b></span></span>';
+}
+
 // Same, but with a + in front of positive amounts
 function money_signed(int $amount): string
 {
@@ -152,6 +158,7 @@ function item_icon(string $category): string
         'Gas refill'       => 'flame',
         'Bakery'           => 'burger',
         'Packing'          => 'package',
+        'Kiraya'           => 'store',
     ][$category] ?? 'dots');
 }
 

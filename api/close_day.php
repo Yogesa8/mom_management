@@ -40,6 +40,24 @@ if ($action === 'delete_cash_out') {
 }
 
 
+/* ---------- Delete a whole day (owner) ---------- */
+
+// Everything of one date: sales, kharcha, udhaar given (with its later payments), payments, cash nikala, closing
+if ($action === 'delete_day') {
+    check_owner();
+    $date = post_text('date');
+    if (!is_date($date)) {
+        json_response(false, 'Date sahi chuno');
+    }
+    db_run('DELETE p FROM udhaar_payments p JOIN udhaar d ON d.id = p.udhaar_id
+            WHERE p.rehdi_id = ? AND (p.date = ? OR d.date = ?)', [$rehdiId, $date, $date]);
+    foreach (['udhaar', 'sales', 'expenses', 'cash_outs', 'day_closings'] as $table) {
+        db_run("DELETE FROM $table WHERE rehdi_id = ? AND date = ?", [$rehdiId, $date]);
+    }
+    finish_saving($date, date_small($date) . ' ka sab delete ho gaya');
+}
+
+
 /* ---------- Close, verify, reopen ---------- */
 
 if ($action === 'close') {

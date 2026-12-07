@@ -235,6 +235,7 @@ function get_rehdi_cards(): array
             'id'         => $rehdi['id'],
             'name'       => $rehdi['name'],
             'month'      => total_bachat($month),
+            'month_cash' => total($month, 'cash_profit'),
             'today'      => $days[$today]['bachat'] ?? 0,
             'unclosed'   => count(array_filter($days, fn($day) => $day['status'] === 'open' && $day['date'] < $today)),
             'unverified' => count(array_filter($days, fn($day) => $day['needs_verify'])),
@@ -257,7 +258,7 @@ function get_range_report(string $from, string $to): array
     $days   = get_days($from, $to);
     $report = [];
     foreach (['cash_sale', 'online_sale', 'udhaar_cash', 'udhaar_online', 'expense_worker', 'expense_owner',
-              'expense_total', 'given_to_owner', 'taken_by_worker', 'difference'] as $key) {
+              'expense_total', 'given_to_owner', 'taken_by_worker', 'difference', 'cash_profit'] as $key) {
         $report[$key] = total($days, $key);
     }
     $report['bachat']          = total_bachat($days);

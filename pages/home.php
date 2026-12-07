@@ -40,6 +40,7 @@ require __DIR__ . '/../includes/partials/header.php';
         <span>
             <span class="muted"><?= substr($date, 0, 7) === substr(get_today(), 0, 7) ? 'Is mahine ki bachat' : date('F', strtotime($date)) . ' ki bachat' ?></span>
             <strong class="<?= $month['bachat'] < 0 ? 'negative' : '' ?>"><?= money($month['bachat']) ?></strong>
+            <?= money_split($month['bachat'], $month['cash_profit']) ?>
             <small class="<?= money_class($day['bachat']) ?>"><?= day_word($date) ?> <?= money_signed($day['bachat']) ?></small>
         </span>
         <?= icon($day['bachat'] < 0 ? 'trend-down' : 'trend-up') ?>
