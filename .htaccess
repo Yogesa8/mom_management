@@ -1,0 +1,7 @@
+# Nobody can open these folders directly in the browser
+RedirectMatch 403 (?i)/(includes|pages|config|sql)(/|$)
+RedirectMatch 403 (?i)/api/(data|save)\.php(/|$)
+<FilesMatch "(?i)\.(sql|md)$">
+    Require all denied
+</FilesMatch>
+Options -Indexes
